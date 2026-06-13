@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoid Metal Forms — Precision Manufacturing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #030508;
+    --deep: #080d14;
+    --surface: #0d1420;
+    --panel: #111927;
+    --border: rgba(100,160,255,0.12);
+    --border-hot: rgba(100,180,255,0.4);
+    --chrome: #8ab4d4;
+    --chrome-bright: #b8d8f0;
+    --glow: #3a8fff;
+    --glow-hot: #60b0ff;
+    --accent: #1a6fff;
+    --steel: #4a6a8a;
+    --silver: #a0bcd0;
+    --text: #d0e4f0;
+    --text-dim: #607080;
+    --white: #e8f4ff;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--glow);
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .2s, height .2s, background .2s;
+    box-shadow: 0 0 16px var(--glow), 0 0 40px rgba(58,143,255,.4);
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid rgba(58,143,255,.5);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width .4s cubic-bezier(.25,1,.5,1), height .4s cubic-bezier(.25,1,.5,1), transform .1s linear, border-color .2s;
+  }
+  body:hover #cursor-ring { border-color: rgba(58,143,255,.5); }
+
+  /* ── LOADING SCREEN ── */
+  #loader {
+    position: fixed; inset: 0; background: var(--black);
+    z-index: 10000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity .8s ease, visibility .8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem,8vw,6rem);
+    letter-spacing: .15em;
+    background: linear-gradient(135deg, var(--steel) 0%, var(--chrome-bright) 50%, var(--steel) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: metalShine 1.5s ease infinite, loaderScale 1s ease forwards;
+  }
+  @keyframes metalShine {
+    0%{background-position:200% 0} 100%{background-position:-200% 0}
+  }
+  @keyframes loaderScale {
+    from{opacity:0;transform:scale(.8)} to{opacity:1;transform:scale(1)}
+  }
+  .loader-bar {
+    width: 200px; height: 2px;
+    background: var(--panel); margin-top: 24px;
+    overflow: hidden; border-radius: 2px;
+  }
+  .loader-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--glow-hot));
+    animation: loaderFill 2s ease forwards;
+    box-shadow: 0 0 12px var(--glow);
+  }
+  @keyframes loaderFill { from{width:0} to{width:100%} }
+  .loader-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem; letter-spacing: .3em;
+    color: var(--steel); margin-top: 12px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50%{opacity:0} }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(1.5rem,4vw,4rem);
+    height: 72px;
+    background: rgba(3,5,8,0);
+    backdrop-filter: blur(0px);
+    border-bottom: 1px solid transparent;
+    transition: background .4s, backdrop-filter .4s, border-color .4s;
+  }
+  nav.scrolled {
+    background: rgba(3,5,8,.85);
+    backdrop-filter: blur(24px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: .12em;
+    background: linear-gradient(135deg, var(--chrome), var(--white));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    font-size: .85rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--silver); text-decoration: none;
+    position: relative; transition: color .2s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+    background: var(--glow); transform: scaleX(0); transform-origin: left;
+    transition: transform .3s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-cta {
+    padding: .5rem 1.4rem; border: 1px solid var(--border-hot);
+    color: var(--chrome-bright); font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: .8rem; letter-spacing: .2em;
+    text-transform: uppercase; text-decoration: none;
+    background: transparent;
+    transition: background .2s, box-shadow .2s;
+    clip-path: polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0% 100%,0% 8px);
+  }
+  .nav-cta:hover {
+    background: rgba(26,111,255,.15);
+    box-shadow: 0 0 20px rgba(58,143,255,.3), inset 0 0 20px rgba(58,143,255,.05);
+  }
+  .nav-mobile-btn { display: none; background: none; border: none; cursor: pointer; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; overflow: hidden;
+    padding: 0 1.5rem;
+  }
+  .hero-canvas {
+    position: absolute; inset: 0; z-index: 0;
+  }
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(58,143,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(58,143,255,.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+    z-index: 1;
+  }
+  @keyframes gridMove { from{transform:translateY(0)} to{transform:translateY(60px)} }
+  .hero-radial {
+    position: absolute; inset: 0; z-index: 2;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(26,111,255,.08) 0%, transparent 70%);
+    animation: radialPulse 4s ease-in-out infinite;
+  }
+  @keyframes radialPulse {
+    0%,100%{opacity:.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)}
+  }
+  .hero-vignette {
+    position: absolute; inset: 0; z-index: 3;
+    background: radial-gradient(ellipse at center, transparent 40%, var(--black) 100%);
+  }
+  .hero-content { position: relative; z-index: 10; max-width: 900px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .7rem; letter-spacing: .25em;
+    color: var(--glow); margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp .8s .3s forwards;
+  }
+  .hero-tag::before, .hero-tag::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glow), transparent);
+    width: 40px;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: .95; letter-spacing: .02em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp .9s .5s forwards;
+  }
+  .hero-title .accent-line {
+    display: block;
+    background: linear-gradient(135deg, var(--chrome) 0%, var(--glow-hot) 50%, var(--chrome-bright) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: metalShine 3s linear infinite;
+  }
+  .hero-sub {
+    font-size: clamp(1rem,2.5vw,1.25rem);
+    color: var(--silver); font-weight: 300;
+    line-height: 1.6; max-width: 580px; margin: 0 auto 3rem;
+    opacity: 0; animation: fadeUp .9s .7s forwards;
+  }
+  .hero-btns {
+    display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp .9s .9s forwards;
+  }
+  .btn-primary {
+    padding: .9rem 2.4rem;
+    background: linear-gradient(135deg, var(--accent), var(--glow-hot));
+    color: var(--white); font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: .9rem; letter-spacing: .2em;
+    text-transform: uppercase; text-decoration: none; border: none;
+    clip-path: polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0% 100%,0% 12px);
+    position: relative; overflow: hidden; cursor: none;
+    transition: transform .2s, box-shadow .3s;
+    box-shadow: 0 0 30px rgba(58,143,255,.4), 0 4px 20px rgba(58,143,255,.2);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(58,143,255,.6), 0 8px 30px rgba(58,143,255,.3);
+  }
+  .btn-secondary {
+    padding: .9rem 2.4rem;
+    background: transparent;
+    color: var(--chrome-bright); font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: .9rem; letter-spacing: .2em;
+    text-transform: uppercase; text-decoration: none;
+    border: 1px solid var(--border-hot);
+    clip-path: polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0% 100%,0% 12px);
+    transition: background .2s, box-shadow .3s, transform .2s; cursor: none;
+  }
+  .btn-secondary:hover {
+    background: rgba(58,143,255,.08);
+    box-shadow: 0 0 30px rgba(58,143,255,.2);
+    transform: translateY(-2px);
+  }
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    opacity: 0; animation: fadeIn 1s 1.5s forwards;
+  }
+  .scroll-indicator span {
+    font-family: 'Share Tech Mono', monospace; font-size: .6rem;
+    letter-spacing: .25em; color: var(--steel); text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(180deg, var(--glow) 0%, transparent 100%);
+    animation: scrollDrop 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%{transform:scaleY(0);transform-origin:top;opacity:1}
+    50%{transform:scaleY(1);transform-origin:top;opacity:1}
+    100%{transform:scaleY(1);transform-origin:bottom;opacity:0}
+  }
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ── SECTION SHARED ── */
+  section { position: relative; padding: clamp(5rem,10vh,8rem) clamp(1.5rem,6vw,6rem); }
+  .section-tag {
+    font-family: 'Share Tech Mono', monospace; font-size: .65rem;
+    letter-spacing: .3em; color: var(--glow); text-transform: uppercase;
+    margin-bottom: 1rem; display: block;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem,6vw,5rem);
+    letter-spacing: .04em; line-height: 1;
+    color: var(--white); margin-bottom: 1.5rem;
+  }
+  .section-title .chrome {
+    background: linear-gradient(135deg, var(--chrome), var(--glow-hot));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* ── ABOUT ── */
+  #about { background: var(--deep); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .about-text p {
+    color: var(--silver); font-size: 1.1rem; line-height: 1.8;
+    margin-bottom: 1.5rem; font-weight: 300;
+  }
+  .about-visual {
+    position: relative; padding: 2rem;
+  }
+  .about-card-inner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    clip-path: polygon(20px 0%,100% 0%,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+    position: relative; overflow: hidden;
+  }
+  .about-card-inner::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(58,143,255,.05) 0%, transparent 60%);
+  }
+  .counters { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .counter-item { text-align: center; }
+  .counter-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem; line-height: 1;
+    background: linear-gradient(135deg, var(--glow-hot), var(--chrome-bright));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    display: block;
+  }
+  .counter-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem; letter-spacing: .2em;
+    color: var(--steel); text-transform: uppercase;
+    margin-top: .4rem; display: block;
+  }
+  .about-divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 1.5rem 0;
+  }
+  .corner-decoration {
+    position: absolute; width: 20px; height: 20px;
+    border-top: 2px solid var(--glow); border-left: 2px solid var(--glow);
+  }
+
+  /* ── PRODUCTS ── */
+  #products { background: var(--black); }
+  .products-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem; max-width: 1300px; margin: 3rem auto 0;
+  }
+  .product-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    clip-path: polygon(16px 0%,100% 0%,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+    transition: border-color .3s, transform .4s cubic-bezier(.25,1,.5,1), box-shadow .3s;
+    cursor: none;
+    transform-style: preserve-3d;
+  }
+  .product-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(58,143,255,.06) 0%, transparent 70%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .product-card::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--glow), transparent);
+    transform: scaleX(0); transition: transform .4s ease;
+  }
+  .product-card:hover {
+    border-color: var(--border-hot);
+    box-shadow: 0 0 40px rgba(58,143,255,.15), 0 20px 50px rgba(0,0,0,.5);
+    transform: translateY(-8px) rotateX(2deg);
+  }
+  .product-card:hover::before { opacity: 1; }
+  .product-card:hover::after { transform: scaleX(1); }
+  .product-icon {
+    width: 56px; height: 56px; margin-bottom: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    background: rgba(58,143,255,.05);
+    clip-path: polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .product-card:hover .product-icon {
+    border-color: var(--glow);
+    box-shadow: 0 0 20px rgba(58,143,255,.3);
+  }
+  .product-icon svg { width: 24px; height: 24px; stroke: var(--glow); fill: none; stroke-width: 1.5; }
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem;
+    letter-spacing: .06em; color: var(--white); margin-bottom: .75rem;
+  }
+  .product-desc { color: var(--text-dim); font-size: .95rem; line-height: 1.7; font-weight: 300; }
+  .product-num {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-family: 'Share Tech Mono', monospace; font-size: .7rem;
+    color: var(--border-hot); letter-spacing: .1em;
+  }
+
+  /* ── WHY US ── */
+  #why { background: var(--deep); }
+  .why-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+    gap: 2rem; max-width: 1100px; margin: 3rem auto 0;
+  }
+  .why-item {
+    display: flex; flex-direction: column; gap: 1rem;
+    padding: 2rem; border-left: 2px solid var(--border);
+    transition: border-color .3s, transform .3s;
+  }
+  .why-item:hover { border-color: var(--glow); transform: translateX(8px); }
+  .why-num {
+    font-family: 'Share Tech Mono', monospace; font-size: .65rem;
+    letter-spacing: .2em; color: var(--glow);
+  }
+  .why-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
+    letter-spacing: .06em; color: var(--white);
+  }
+  .why-desc { color: var(--text-dim); font-size: .95rem; line-height: 1.7; font-weight: 300; }
+
+  /* ── INDUSTRIES (HORIZONTAL SCROLL) ── */
+  #industries { background: var(--black); overflow: hidden; padding-bottom: 5rem; }
+  .industries-track-wrap { overflow: hidden; margin-top: 3rem; }
+  .industries-track {
+    display: flex; gap: 1.5rem;
+    animation: industryScroll 18s linear infinite;
+    width: max-content;
+  }
+  .industries-track:hover { animation-play-state: paused; }
+  @keyframes industryScroll {
+    from{transform:translateX(0)} to{transform:translateX(-50%)}
+  }
+  .industry-pill {
+    flex-shrink: 0;
+    padding: 1.5rem 3rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    display: flex; flex-direction: column; align-items: center; gap: .75rem;
+    min-width: 180px;
+    clip-path: polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    transition: border-color .3s, box-shadow .3s;
+    cursor: none;
+  }
+  .industry-pill:hover {
+    border-color: var(--border-hot);
+    box-shadow: 0 0 30px rgba(58,143,255,.15);
+  }
+  .industry-pill .pill-icon { font-size: 1.8rem; }
+  .industry-pill .pill-name {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+    letter-spacing: .1em; color: var(--silver);
+  }
+
+  /* ── PROCESS ── */
+  #process { background: var(--deep); }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(5,1fr);
+    gap: 0; max-width: 1200px; margin: 4rem auto 0;
+    position: relative;
+  }
+  .process-steps::before {
+    content: ''; position: absolute;
+    top: 36px; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glow), var(--glow), transparent);
+    opacity: .3;
+  }
+  .process-step {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 0 1rem;
+    position: relative;
+  }
+  .step-dot {
+    width: 72px; height: 72px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem; position: relative;
+    clip-path: polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+    background: var(--panel);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .process-step.visible .step-dot {
+    border-color: var(--glow);
+    box-shadow: 0 0 24px rgba(58,143,255,.3);
+  }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem;
+    color: var(--glow);
+  }
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+    letter-spacing: .08em; color: var(--white); margin-bottom: .5rem;
+  }
+  .step-desc { font-size: .85rem; color: var(--text-dim); line-height: 1.6; font-weight: 300; }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--black); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-rows: repeat(2, 200px);
+    gap: 1rem; max-width: 1100px; margin: 3rem auto 0;
+  }
+  .gallery-item {
+    position: relative; overflow: hidden;
+    background: var(--panel); cursor: none;
+    transition: transform .4s;
+  }
+  .gallery-item:first-child { grid-row: span 2; }
+  .gallery-item:nth-child(4) { grid-column: span 2; }
+  .gallery-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1rem;
+    background: linear-gradient(135deg, var(--panel) 0%, var(--surface) 100%);
+    transition: transform .5s cubic-bezier(.25,1,.5,1);
+  }
+  .gallery-item:hover .gallery-placeholder { transform: scale(1.05); }
+  .gallery-item::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(58,143,255,.1) 0%, transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .gallery-item:hover::after { opacity: 1; }
+  .gallery-label {
+    position: absolute; bottom: 1rem; left: 1rem;
+    font-family: 'Share Tech Mono', monospace; font-size: .65rem;
+    letter-spacing: .15em; color: var(--glow);
+    background: rgba(3,5,8,.8); padding: .3rem .6rem;
+  }
+  .gallery-svg { width: 48px; height: 48px; stroke: var(--border-hot); fill: none; stroke-width: 1; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--deep); }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    max-width: 1100px; margin: 3rem auto 0; align-items: start;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 2rem; }
+  .contact-detail {
+    display: flex; flex-direction: column; gap: .4rem;
+    padding: 1.5rem; border: 1px solid var(--border);
+    clip-path: polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    background: var(--panel);
+    transition: border-color .3s;
+  }
+  .contact-detail:hover { border-color: var(--border-hot); }
+  .contact-detail-label {
+    font-family: 'Share Tech Mono', monospace; font-size: .6rem;
+    letter-spacing: .25em; color: var(--glow);
+  }
+  .contact-detail-value { color: var(--white); font-weight: 600; font-size: 1rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+  .form-field { display: flex; flex-direction: column; gap: .5rem; }
+  .form-field label {
+    font-family: 'Share Tech Mono', monospace; font-size: .6rem;
+    letter-spacing: .2em; color: var(--steel); text-transform: uppercase;
+  }
+  .form-field input, .form-field textarea, .form-field select {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--white); font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem; padding: .85rem 1rem;
+    outline: none; transition: border-color .3s, box-shadow .3s;
+    width: 100%; resize: none;
+    clip-path: polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  }
+  .form-field input:focus, .form-field textarea:focus {
+    border-color: var(--glow);
+    box-shadow: 0 0 20px rgba(58,143,255,.15);
+  }
+  .form-field textarea { height: 120px; }
+  .form-submit {
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--glow-hot));
+    color: var(--white); font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: .9rem; letter-spacing: .2em;
+    text-transform: uppercase; border: none; cursor: none;
+    clip-path: polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+    transition: box-shadow .3s, transform .2s;
+    box-shadow: 0 0 24px rgba(58,143,255,.3);
+    align-self: flex-start;
+  }
+  .form-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(58,143,255,.5);
+  }
+  .map-placeholder {
+    margin-top: 2rem; height: 180px; background: var(--panel);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Share Tech Mono', monospace; font-size: .7rem;
+    letter-spacing: .2em; color: var(--steel);
+    clip-path: polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black); border-top: 1px solid var(--border);
+    padding: 3rem clamp(1.5rem,6vw,6rem);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem;
+    letter-spacing: .12em;
+    background: linear-gradient(135deg, var(--steel), var(--chrome));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace; font-size: .6rem;
+    letter-spacing: .15em; color: var(--text-dim);
+  }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    font-family: 'Rajdhani', sans-serif; font-size: .8rem;
+    letter-spacing: .1em; color: var(--text-dim); text-decoration: none;
+    font-weight: 600; transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--chrome); }
+
+  /* ── PARTICLES ── */
+  #particles { position: absolute; inset: 0; z-index: 4; overflow: hidden; }
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: var(--glow); pointer-events: none;
+    animation: particleFloat linear infinite;
+    opacity: 0;
+  }
+  @keyframes particleFloat {
+    0%{transform:translateY(100vh) scale(0);opacity:0}
+    10%{opacity:.6}
+    90%{opacity:.3}
+    100%{transform:translateY(-100px) scale(1);opacity:0}
+  }
+
+  /* ── MOUSE GLOW ── */
+  #mouse-glow {
+    position: fixed; width: 400px; height: 400px;
+    border-radius: 50%; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle, rgba(58,143,255,.06) 0%, transparent 70%);
+    transform: translate(-50%,-50%);
+    transition: opacity .3s;
+  }
+
+  /* ── AMBIENT LINES ── */
+  .ambient-lines {
+    position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none;
+  }
+  .aline {
+    position: absolute; width: 1px; background: linear-gradient(180deg, transparent, var(--glow), transparent);
+    opacity: .08; animation: ambientLine linear infinite;
+  }
+  @keyframes ambientLine {
+    from{transform:translateY(-100%)} to{transform:translateY(200%)}
+  }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:900px) {
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .process-steps { grid-template-columns: 1fr; gap: 2rem; }
+    .process-steps::before { display: none; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-row: span 1; }
+    .gallery-item:nth-child(4) { grid-column: span 1; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .nav-mobile-btn { display: flex; }
+  }
+  @media(max-width:600px) {
+    .products-grid { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .counters { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { justify-content: center; }
+  }
+
+  /* ── NUMBER TICKER ── */
+  .tick { display: inline-block; }
+
+  /* ── FLOATING BADGE ── */
+  .est-badge {
+    position: absolute; top: 2rem; right: 2rem;
+    font-family: 'Share Tech Mono', monospace; font-size: .55rem;
+    letter-spacing: .25em; color: var(--steel);
+    border: 1px solid var(--border); padding: .4rem .8rem;
+    animation: badgePulse 3s ease-in-out infinite;
+  }
+  @keyframes badgePulse {
+    0%,100%{border-color:var(--border)} 50%{border-color:var(--glow);box-shadow:0 0 12px rgba(58,143,255,.2)}
+  }
+</style>
+</head>
+<body>
+
+<!-- MOUSE GLOW -->
+<div id="mouse-glow"></div>
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">ZOID METAL FORMS</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-sub">// INITIALIZING SYSTEMS...</div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">ZMF</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get a Quote</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-canvas">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-radial"></div>
+    <div id="particles"></div>
+    <div class="hero-vignette"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">EST. 2018 — BANGALORE, INDIA</div>
+    <h1 class="hero-title">
+      Precision Manufacturing.
+      <span class="accent-line">Engineered for Excellence.</span>
+    </h1>
+    <p class="hero-sub">Custom plastic, metal, and industrial components built for modern industries. From concept to delivery — we manufacture the future.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">Explore Products</a>
+      <a href="#contact" class="btn-secondary">Get a Quote</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="ambient-lines" id="ambientLines"></div>
+  <div class="about-grid">
+    <div class="reveal-left">
+      <span class="section-tag">// About Us</span>
+      <h2 class="section-title">Built for <span class="chrome">Industry.</span><br>Designed for Scale.</h2>
+      <div class="about-divider"></div>
+      <p>Founded in 2018, Zoid Metal Forms is a Bangalore-based precision manufacturer delivering cutting-edge injection moulded and sheet metal components for the industries that power modern life.</p>
+      <p>From electronics to automotive, we bring engineering rigour and manufacturing excellence to every component — no matter the volume, no matter the complexity.</p>
+    </div>
+    <div class="reveal-right">
+      <div class="about-visual">
+        <div class="about-card-inner">
+          <div class="est-badge">EST — 2018</div>
+          <div class="counters">
+            <div class="counter-item">
+              <span class="counter-num tick" data-target="6" data-suffix="+">0</span>
+              <span class="counter-label">Years of Excellence</span>
+            </div>
+            <div class="counter-item">
+              <span class="counter-num tick" data-target="500" data-suffix="+">0</span>
+              <span class="counter-label">Products Delivered</span>
+            </div>
+            <div class="counter-item">
+              <span class="counter-num tick" data-target="5" data-suffix="+">0</span>
+              <span class="counter-label">Industries Served</span>
+            </div>
+            <div class="counter-item">
+              <span class="counter-num tick" data-target="99" data-suffix="%">0</span>
+              <span class="counter-label">On-Time Delivery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div style="max-width:1300px;margin:0 auto">
+    <span class="section-tag reveal">// Products & Services</span>
+    <h2 class="section-title reveal">What We <span class="chrome">Manufacture</span></h2>
+    <div class="products-grid">
+
+      <div class="product-card reveal" style="transition-delay:.05s">
+        <span class="product-num">01</span>
+        <div class="product-icon">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 22 8 22 16 12 22 2 16 2 8"/><polyline points="12 22 12 16"/><polyline points="22 8 12 14 2 8"/></svg>
+        </div>
+        <div class="product-name">Injection Moulded Components</div>
+        <p class="product-desc">High-precision plastic injection moulding for complex geometries, tight tolerances, and high-volume production runs across multiple industries.</p>
+      </div>
+
+      <div class="product-card reveal" style="transition-delay:.1s">
+        <span class="product-num">02</span>
+        <div class="product-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="2" y1="14" x2="22" y2="14"/></svg>
+        </div>
+        <div class="product-name">Sheet Metal Components</div>
+        <p class="product-desc">Precision sheet metal fabrication including stamping, bending, laser cutting, and welding for structural and decorative applications.</p>
+      </div>
+
+      <div class="product-card reveal" style="transition-delay:.15s">
+        <span class="product-num">03</span>
+        <div class="product-icon">
+          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-3"/><rect x="8" y="1" width="8" height="4" rx="1"/></svg>
+        </div>
+        <div class="product-name">HDPE Bottles & Jars</div>
+        <p class="product-desc">Industrial-grade HDPE containers and bottles in custom shapes, sizes, and capacities for packaging, chemical, and consumer goods applications.</p>
+      </div>
+
+      <div class="product-card reveal" style="transition-delay:.2s">
+        <span class="product-num">04</span>
+        <div class="product-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="product-name">Plastic Containers</div>
+        <p class="product-desc">Versatile plastic container solutions engineered for durability, stackability, and compatibility with automated packaging lines.</p>
+      </div>
+
+      <div class="product-card reveal" style="transition-delay:.25s">
+        <span class="product-num">05</span>
+        <div class="product-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        </div>
+        <div class="product-name">Custom Manufacturing</div>
+        <p class="product-desc">End-to-end product design and development — from initial concept and prototyping through to full-scale bulk production and delivery.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section id="why">
+  <div style="max-width:1100px;margin:0 auto">
+    <span class="section-tag reveal">// Why Choose Us</span>
+    <h2 class="section-title reveal">The <span class="chrome">ZMF</span> Advantage</h2>
+    <div class="why-grid">
+      <div class="why-item reveal" style="transition-delay:.05s">
+        <span class="why-num">01 //</span>
+        <div class="why-title">High Precision Engineering</div>
+        <p class="why-desc">Sub-millimetre tolerances and rigorous quality control deliver components that perform flawlessly in demanding industrial environments.</p>
+      </div>
+      <div class="why-item reveal" style="transition-delay:.1s">
+        <span class="why-num">02 //</span>
+        <div class="why-title">Custom Design Capabilities</div>
+        <p class="why-desc">Our in-house design team works with you from concept to production-ready — tailored solutions, not off-the-shelf compromises.</p>
+      </div>
+      <div class="why-item reveal" style="transition-delay:.15s">
+        <span class="why-num">03 //</span>
+        <div class="why-title">Reliable Bulk Production</div>
+        <p class="why-desc">Scalable manufacturing infrastructure capable of handling high-volume orders without sacrificing quality or consistency.</p>
+      </div>
+      <div class="why-item reveal" style="transition-delay:.2s">
+        <span class="why-num">04 //</span>
+        <div class="why-title">Fast Turnaround</div>
+        <p class="why-desc">Streamlined production workflows and efficient logistics ensure your components reach you on schedule, every time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section id="industries">
+  <div style="max-width:1100px;margin:0 auto">
+    <span class="section-tag reveal">// Industries We Serve</span>
+    <h2 class="section-title reveal">Powering <span class="chrome">Modern Industries</span></h2>
+  </div>
+  <div class="industries-track-wrap">
+    <div class="industries-track" id="industriesTrack">
+      <div class="industry-pill"><span class="pill-icon">⚡</span><span class="pill-name">Electronics</span></div>
+      <div class="industry-pill"><span class="pill-icon">🚗</span><span class="pill-name">Automotive</span></div>
+      <div class="industry-pill"><span class="pill-icon">📡</span><span class="pill-name">Telecom</span></div>
+      <div class="industry-pill"><span class="pill-icon">🏗️</span><span class="pill-name">Construction</span></div>
+      <div class="industry-pill"><span class="pill-icon">📦</span><span class="pill-name">Packaging</span></div>
+      <div class="industry-pill"><span class="pill-icon">🔬</span><span class="pill-name">Industrial</span></div>
+      <div class="industry-pill"><span class="pill-icon">⚡</span><span class="pill-name">Electronics</span></div>
+      <div class="industry-pill"><span class="pill-icon">🚗</span><span class="pill-name">Automotive</span></div>
+      <div class="industry-pill"><span class="pill-icon">📡</span><span class="pill-name">Telecom</span></div>
+      <div class="industry-pill"><span class="pill-icon">🏗️</span><span class="pill-name">Construction</span></div>
+      <div class="industry-pill"><span class="pill-icon">📦</span><span class="pill-name">Packaging</span></div>
+      <div class="industry-pill"><span class="pill-icon">🔬</span><span class="pill-name">Industrial</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div style="max-width:1200px;margin:0 auto">
+    <span class="section-tag reveal">// Our Process</span>
+    <h2 class="section-title reveal">From <span class="chrome">Concept</span> to Reality</h2>
+    <div class="process-steps">
+      <div class="process-step reveal" style="transition-delay:.05s">
+        <div class="step-dot"><span class="step-num">01</span></div>
+        <div class="step-title">Design</div>
+        <p class="step-desc">Engineering blueprints and CAD design tailored to your specifications</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:.15s">
+        <div class="step-dot"><span class="step-num">02</span></div>
+        <div class="step-title">Prototyping</div>
+        <p class="step-desc">Rapid prototyping to validate form, fit, and function before production</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:.25s">
+        <div class="step-dot"><span class="step-num">03</span></div>
+        <div class="step-title">Manufacturing</div>
+        <p class="step-desc">Full-scale production using advanced tooling and precision machinery</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:.35s">
+        <div class="step-dot"><span class="step-num">04</span></div>
+        <div class="step-title">Quality Check</div>
+        <p class="step-desc">Rigorous multi-point inspection to meet international standards</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:.45s">
+        <div class="step-dot"><span class="step-num">05</span></div>
+        <div class="step-title">Delivery</div>
+        <p class="step-desc">Secure packaging and logistics to your location, on time, every time</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div style="max-width:1100px;margin:0 auto">
+    <span class="section-tag reveal">// Product Showcase</span>
+    <h2 class="section-title reveal">Our <span class="chrome">Work</span></h2>
+    <div class="gallery-grid">
+
+      <div class="gallery-item reveal">
+        <div class="gallery-placeholder">
+          <svg class="gallery-svg" viewBox="0 0 80 80"><polygon points="40,10 70,25 70,55 40,70 10,55 10,25"/><polygon points="40,22 58,32 58,48 40,58 22,48 22,32"/></svg>
+        </div>
+        <span class="gallery-label">Injection Mould Components</span>
+      </div>
+
+      <div class="gallery-item reveal" style="transition-delay:.1s">
+        <div class="gallery-placeholder">
+          <svg class="gallery-svg" viewBox="0 0 80 80"><rect x="10" y="20" width="60" height="40" rx="2"/><line x1="10" y1="30" x2="70" y2="30"/><line x1="10" y1="50" x2="70" y2="50"/><line x1="30" y1="20" x2="30" y2="60"/><line x1="50" y1="20" x2="50" y2="60"/></svg>
+        </div>
+        <span class="gallery-label">Sheet Metal Panels</span>
+      </div>
+
+      <div class="gallery-item reveal" style="transition-delay:.15s">
+        <div class="gallery-placeholder">
+          <svg class="gallery-svg" viewBox="0 0 80 80"><ellipse cx="40" cy="15" rx="18" ry="8"/><path d="M22 15 L18 65 Q40 72 62 65 L58 15"/><ellipse cx="40" cy="65" rx="18" ry="7"/></svg>
+        </div>
+        <span class="gallery-label">HDPE Jars & Bottles</span>
+      </div>
+
+      <div class="gallery-item reveal" style="transition-delay:.2s">
+        <div class="gallery-placeholder" style="flex-direction:row;gap:1.5rem">
+          <svg class="gallery-svg" viewBox="0 0 80 80" style="width:32px;height:32px"><rect x="15" y="10" width="50" height="60" rx="4"/><rect x="22" y="20" width="36" height="8"/><rect x="22" y="34" width="36" height="8"/></svg>
+          <svg class="gallery-svg" viewBox="0 0 80 80" style="width:32px;height:32px"><rect x="15" y="10" width="50" height="60" rx="4"/><rect x="22" y="20" width="36" height="8"/><rect x="22" y="34" width="36" height="8"/></svg>
+          <svg class="gallery-svg" viewBox="0 0 80 80" style="width:32px;height:32px"><rect x="15" y="10" width="50" height="60" rx="4"/></svg>
+        </div>
+        <span class="gallery-label">Plastic Containers</span>
+      </div>
+
+      <div class="gallery-item reveal" style="transition-delay:.25s">
+        <div class="gallery-placeholder">
+          <svg class="gallery-svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="28"/><circle cx="40" cy="40" r="18"/><circle cx="40" cy="40" r="6"/><line x1="40" y1="12" x2="40" y2="22"/><line x1="40" y1="58" x2="40" y2="68"/><line x1="12" y1="40" x2="22" y2="40"/><line x1="58" y1="40" x2="68" y2="40"/></svg>
+        </div>
+        <span class="gallery-label">Custom Components</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div style="max-width:1100px;margin:0 auto">
+    <span class="section-tag reveal">// Contact Us</span>
+    <h2 class="section-title reveal">Start Your <span class="chrome">Project</span></h2>
+    <div class="contact-grid">
+      <div class="contact-info reveal-left">
+        <div class="contact-detail">
+          <span class="contact-detail-label">// Phone</span>
+          <span class="contact-detail-value">+91 9845148797</span>
+        </div>
+        <div class="contact-detail">
+          <span class="contact-detail-label">// Email</span>
+          <span class="contact-detail-value">info@zoidmetalforms.com</span>
+        </div>
+        <div class="contact-detail">
+          <span class="contact-detail-label">// Address</span>
+          <span class="contact-detail-value">45/7, Sree Ram Layout,<br>Cheemasandra, Bangalore</span>
+        </div>
+        <div class="map-placeholder">[ BANGALORE, KARNATAKA — INDIA ]</div>
+      </div>
+      <div class="contact-form reveal-right">
+        <div class="form-field">
+          <label>Full Name</label>
+          <input type="text" placeholder="Your full name">
+        </div>
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-field">
+          <label>Company / Industry</label>
+          <input type="text" placeholder="Company or industry type">
+        </div>
+        <div class="form-field">
+          <label>Product / Requirement</label>
+          <textarea placeholder="Describe your manufacturing requirement..."></textarea>
+        </div>
+        <button class="form-submit">Send Enquiry →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Zoid Metal Forms</span>
+  <span class="footer-copy">© 2024 ZOID METAL FORMS PVT. LTD. — BANGALORE, INDIA</span>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#products">Products</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2200);
+});
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+const glow = document.getElementById('mouse-glow');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px'; cursor.style.top = mouseY + 'px';
+  glow.style.left = mouseX + 'px'; glow.style.top = mouseY + 'px';
+});
+
+(function animRing() {
+  ringX += (mouseX - ringX) * .12;
+  ringY += (mouseY - ringY) * .12;
+  ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+document.querySelectorAll('a,button,.product-card,.gallery-item,.industry-pill').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '56px'; ring.style.height = '56px';
+    ring.style.borderColor = 'rgba(58,143,255,.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(58,143,255,.5)';
+  });
+});
+
+// ── NAVBAR SCROLL ──
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── PARTICLES ──
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 3 + 1;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    animation-duration:${8+Math.random()*12}s;
+    animation-delay:${Math.random()*10}s;
+    opacity:0;
+  `;
+  particlesEl.appendChild(p);
+}
+
+// ── AMBIENT LINES ──
+const ambientEl = document.getElementById('ambientLines');
+if (ambientEl) {
+  for (let i = 0; i < 5; i++) {
+    const line = document.createElement('div');
+    line.className = 'aline';
+    line.style.cssText = `
+      left:${15+i*18}%;
+      height:${80+Math.random()*120}px;
+      animation-duration:${6+Math.random()*6}s;
+      animation-delay:${Math.random()*4}s;
+    `;
+    ambientEl.appendChild(line);
+  }
+}
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.process-step');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      if (entry.target.classList.contains('process-step')) {
+        entry.target.classList.add('visible');
+      }
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+revealEls.forEach(el => observer.observe(el));
+
+// ── COUNTER ANIMATION ──
+function animateCounter(el) {
+  const target = parseInt(el.getAttribute('data-target'));
+  const suffix = el.getAttribute('data-suffix') || '';
+  const dur = 1800;
+  const start = performance.now();
+  function update(now) {
+    const elapsed = now - start;
+    const prog = Math.min(elapsed / dur, 1);
+    const ease = 1 - Math.pow(1 - prog, 3);
+    el.textContent = Math.round(ease * target) + suffix;
+    if (prog < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.tick').forEach(animateCounter);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+const counterSection = document.querySelector('.about-card-inner');
+if (counterSection) counterObserver.observe(counterSection);
+
+// ── 3D TILT ON PRODUCT CARDS ──
+document.querySelectorAll('.product-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - .5;
+    const y = (e.clientY - rect.top) / rect.height - .5;
+    card.style.transform = `translateY(-8px) rotateX(${-y*8}deg) rotateY(${x*8}deg)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+// ── PARALLAX HERO ──
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  const heroContent = document.querySelector('.hero-content');
+  if (heroContent && sy < window.innerHeight) {
+    heroContent.style.transform = `translateY(${sy * .25}px)`;
+    heroContent.style.opacity = 1 - sy / (window.innerHeight * .7);
+  }
+  const grid = document.querySelector('.hero-bg-grid');
+  if (grid) grid.style.transform = `translateY(${sy * .15}px)`;
+});
+
+// ── FORM SUBMIT ──
+document.querySelector('.form-submit').addEventListener('click', function(e) {
+  e.preventDefault();
+  this.textContent = 'Enquiry Sent ✓';
+  this.style.background = 'linear-gradient(135deg, #1a7a3a, #2aaa5a)';
+  setTimeout(() => {
+    this.textContent = 'Send Enquiry →';
+    this.style.background = '';
+  }, 3000);
+});
+</script>
+</body>
+</html>
